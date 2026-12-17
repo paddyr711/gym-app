@@ -584,8 +584,6 @@ var EXERCISES = [
   x('ca_pallof', 'Cable Pallof Press', 'accessory', 'cable', '', { abs: 1 }),
   x('ca_calf_raise', 'Cable Calf Raise', 'accessory', 'cable', '', { calves: 1 }),
   x('ca_crossover', 'Cable Crossover', 'accessory', 'cable', 'Both stacks, pulleys high. Hands meet low in front of the hips.', { chest: 1, front_delts: 0.5 }),
-  x('ca_leg_ext', 'Cable Leg Extension', 'accessory', 'cable', 'Ankle strap, sit on the bench facing away from the low pulley. One leg at a time, pause at the top.', { quads: 1 }),
-  x('ca_leg_curl', 'Standing Cable Leg Curl', 'accessory', 'cable', 'Ankle strap on the low pulley. Hips still, curl the heel to the glute, lower slowly.', { hams: 1, calves: 0.5 }),
 
   /* --- Bands, lacrosse ball, plyobox --- */
   x('bd_lateral_walk', 'Banded Lateral Walk', 'warmup', 'bands', 'Band above the knees. Stay low, no bobbing.'),
@@ -663,11 +661,11 @@ var RETIRED_EXERCISES = [
 var RETIRED_SWAP = {
   hp_reverse_hyper: 'ca_pull_through',
   hp_back_ext: 'hp_nordic',
-  hp_hip_ext: 'ca_leg_curl',
+  hp_hip_ext: 'ca_kickback',
   hp_ghd_situp: 'ca_crunch',
   hp_side_bend: 'ca_woodchop',
-  hp_leg_ext: 'ca_leg_ext',
-  hp_leg_curl: 'ca_leg_curl'
+  hp_leg_ext: 'sm_split_squat',
+  hp_leg_curl: 'hp_nordic'
 };
 
 var EX_BY_ID = {};
@@ -769,7 +767,7 @@ var HYPERTROPHY_DAYS = [
       s('bd_pull_apart', 2, '15'), s('bd_dislocate', 2, '10'),
       s('db_incline', 4, '10-12', false, '3-1-1-0'), s('ca_lat_pulldown', 4, '10-12', false, '3-0-1-1'),
       s('db_bulgarian', 3, '10-12', false, '3-1-1-0'),
-      s('ca_crossover', 3, '12-15', true, '3-0-1-2'), s('db_pullover', 3, '12-15', false, '3-1-1-0'),
+      s('ca_fly', 3, '12-15', true, '3-0-1-2'), s('db_pullover', 3, '12-15', false, '3-1-1-0'),
       s('db_lateral_raise', 3, '15', false, '2-0-1-1'),
       s('ca_curl', 3, '12-15', true, '3-0-1-1'), s('ca_pushdown', 3, '12-15', false, '3-0-1-1'),
       s('ball_pec_roll', 1, '1'), s('bw_couch', 1, '1')
@@ -779,9 +777,9 @@ var HYPERTROPHY_DAYS = [
     title: 'Legs & Shoulders',
     items: [
       s('bd_lateral_walk', 2, '15'), s('bw_glute_bridge', 2, '12'),
-      s('sm_squat', 4, '10-12', false, '4-1-1-0'), s('bb_rdl', 3, '10-12', false, '3-1-1-0'),
+      s('bb_back_squat', 4, '10-12', false, '4-1-1-0'), s('bb_rdl', 3, '10-12', false, '3-1-1-0'),
       s('db_shoulder_press', 3, '10-12', false, '3-0-1-0'),
-      s('ca_leg_ext', 3, '12-15', true, '2-0-1-2'), s('ca_leg_curl', 3, '12-15', false, '2-0-1-2'),
+      s('ca_kickback', 3, '15', false, '2-0-1-2'),
       s('ca_lateral_raise', 3, '15-20', true, '2-0-1-1'), s('ca_rear_fly', 3, '15-20', false, '2-0-1-1'),
       s('db_calf_raise', 4, '12-15', false, '2-2-1-1'), s('ca_crunch', 3, '15', false, '2-0-1-1'),
       s('bw_pigeon', 1, '1'), s('bw_hamstring', 1, '1')
@@ -963,8 +961,7 @@ function migrateStrengthRun() {
 }
 
 /* The Hyper Pro went when the new rack (dual cable stacks and a Smith machine)
-   came in. Saved days swap each Hyper Pro exercise for its replacement, and the
-   bodybuilding days pick up the Smith squat, cable crossover and cable leg work, once. */
+   came in. Saved days swap each Hyper Pro exercise for its replacement, once. */
 function migrateNewRack() {
   if (state.meta.newRack) return;
   Object.keys(state.programs).forEach(function (pid) {
@@ -972,32 +969,13 @@ function migrateNewRack() {
     if (!Array.isArray(days)) return;
     days.forEach(function (d) {
       (d.items || []).forEach(function (item) {
-        if (RETIRED_SWAP[item.ex]) item.ex = RETIRED_SWAP[item.ex];
+        if (!RETIRED_SWAP[item.ex]) return;
+        item.ex = RETIRED_SWAP[item.ex];
+        /* Nordics are far harder than the machine work they replace. */
+        if (item.ex === 'hp_nordic') item.reps = '5';
       });
     });
   });
-  var strength = state.programs.strength;
-  if (Array.isArray(strength) && strength[2]) {
-    strength[2].items.forEach(function (item) {
-      if (item.ex === 'hp_nordic' && item.reps === '12') item.reps = '5';
-    });
-  }
-  var hyp = state.programs.hypertrophy;
-  if (Array.isArray(hyp) && hyp[0]) {
-    hyp[0].items.forEach(function (item) { if (item.ex === 'ca_fly') item.ex = 'ca_crossover'; });
-  }
-  if (Array.isArray(hyp) && hyp[1]) {
-    var items = hyp[1].items;
-    items.forEach(function (item) { if (item.ex === 'bb_back_squat') item.ex = 'sm_squat'; });
-    var hasExt = items.some(function (it) { return it.ex === 'ca_leg_ext'; });
-    for (var i = 0; i < items.length && !hasExt; i++) {
-      if (items[i].ex === 'ca_leg_curl') {
-        items[i].reps = '12-15';
-        items.splice(i, 0, s('ca_leg_ext', 3, '12-15', true, '2-0-1-2'));
-        break;
-      }
-    }
-  }
   state.meta.newRack = true;
   Store.set(K.programs, state.programs);
   Store.set(K.meta, state.meta);
