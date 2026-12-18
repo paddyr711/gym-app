@@ -475,10 +475,10 @@ nav.bottom .tab[aria-selected="true"] .pill{background:var(--primary-container);
    ============================================================ */
 var CATEGORIES = {
   rack:  'Squat rack, barbell & plates',
+  smith: 'Smith machine',
   db:    'Adjustable dumbbells & bench',
-  hyper: 'Freak Athlete Hyper Pro',
   bike:  'Peloton bike',
-  cable: 'Single-stack cable pulley',
+  cable: 'Dual 90 kg cable stacks',
   bands: 'Bands, lacrosse ball, plyobox',
   bw:    'Bodyweight'
 };
@@ -486,6 +486,10 @@ var CATEGORIES = {
 function x(id, name, type, cat, note, muscles) {
   return { id: id, name: name, type: type, category: cat, note: note || '', muscles: muscles || {} };
 }
+/* Kit that has left the gym. Its exercises stay known so old logs still read,
+   but they are never offered in the picker or the coach prompt. */
+var RETIRED_CATEGORIES = { hyper: 'Freak Athlete Hyper Pro (no longer owned)' };
+function categoryName(c) { return CATEGORIES[c] || RETIRED_CATEGORIES[c] || ''; }
 
 /* Muscle contributions. 1 = the exercise trains it directly, 0.5 = it takes
    meaningful secondary work. Activation and cool-down movements contribute
@@ -540,16 +544,6 @@ var EXERCISES = [
   x('db_swing', 'Dumbbell Swing', 'power', 'db', 'Hold one dumbbell by the head. Hinge and snap the hips, do not squat it.', { glutes: 1, hams: 1, lower_back: 0.5 }),
   x('db_devil_press', 'Devil Press', 'power', 'db', 'Burpee onto the dumbbells, then swing them overhead in one pull.', { glutes: 0.5, front_delts: 0.5, chest: 0.5, hams: 0.5 }),
 
-  /* --- Freak Athlete Hyper Pro --- */
-  x('hp_back_ext', '45\u00b0 Back Extension', 'accessory', 'hyper', '', { lower_back: 1, glutes: 0.5, hams: 0.5 }),
-  x('hp_reverse_hyper', 'Reverse Hyper', 'accessory', 'hyper', 'Swing under control. Squeeze the glutes at the top.', { glutes: 1, lower_back: 0.5, hams: 0.5 }),
-  x('hp_ghd_situp', 'GHD Sit-Up', 'accessory', 'hyper', '', { abs: 1 }),
-  x('hp_nordic', 'Nordic Hamstring Curl', 'accessory', 'hyper', 'Resist the fall for as long as you can hold it.', { hams: 1, calves: 0.5 }),
-  x('hp_hip_ext', 'Hip Extension', 'accessory', 'hyper', '', { glutes: 1, hams: 0.5 }),
-  x('hp_side_bend', 'Oblique Side Bend', 'accessory', 'hyper', '', { abs: 1, lower_back: 0.5 }),
-  x('hp_leg_ext', 'Seated Leg Extension', 'accessory', 'hyper', 'Pause and squeeze the quads at the top. Lower slowly.', { quads: 1 }),
-  x('hp_leg_curl', 'Lying Leg Curl', 'accessory', 'hyper', 'Keep the hips pressed down. Control the lowering.', { hams: 1, calves: 0.5 }),
-
   /* --- Peloton bike (conditioning, not counted as hypertrophy volume) --- */
   x('pel_spin', 'Easy Spin', 'warmup', 'bike', 'Five minutes, low resistance, just get warm.'),
   x('pel_intervals', 'Bike Intervals', 'accessory', 'bike', 'Log reps as intervals completed.'),
@@ -557,7 +551,16 @@ var EXERCISES = [
   x('pel_cals', 'Bike Calories', 'accessory', 'bike', 'Log reps as calories. High resistance, hard effort.'),
 
 
-  /* --- Single-stack cable pulley (one stack: unilateral or alternating) --- */
+  /* --- Smith machine --- */
+  x('sm_squat', 'Smith Machine Squat', 'compound', 'smith', 'Feet a little in front of the bar. Safe to take close to failure.', { quads: 1, glutes: 0.5 }),
+  x('sm_split_squat', 'Smith Split Squat', 'compound', 'smith', '', { quads: 1, glutes: 1 }),
+  x('sm_incline', 'Smith Incline Press', 'compound', 'smith', 'Bench at 30 degrees. Bar touches the upper chest.', { chest: 1, front_delts: 0.5, triceps: 0.5 }),
+  x('sm_hip_thrust', 'Smith Hip Thrust', 'compound', 'smith', 'Pad on the bar, bench behind you. Pause one second at the top.', { glutes: 1, hams: 0.5 }),
+  x('sm_rdl', 'Smith RDL', 'compound', 'smith', '', { hams: 1, glutes: 0.5, lower_back: 0.5 }),
+  x('sm_calf_raise', 'Smith Calf Raise', 'accessory', 'smith', 'Toes on a plate. Full stretch at the bottom.', { calves: 1 }),
+  x('hp_nordic', 'Nordic Hamstring Curl', 'accessory', 'smith', 'Kneel on a pad, heels hooked under the Smith bar locked low. Resist the fall for as long as you can.', { hams: 1, calves: 0.5 }),
+
+  /* --- Dual 90 kg cable stacks (two stacks: bilateral work is back on) --- */
   x('ca_lat_pulldown', 'Lat Pulldown', 'compound', 'cable', 'Drive the elbows down and back. Let the shoulder blade travel at the top.', { lats: 1, biceps: 0.5, upper_back: 0.5 }),
   x('ca_pulldown_single', 'Single-Arm Lat Pulldown', 'compound', 'cable', '', { lats: 1, biceps: 0.5, abs: 0.5 }),
   x('ca_straight_arm', 'Straight-Arm Pulldown', 'accessory', 'cable', 'Elbows locked. Lats only.', { lats: 1 }),
@@ -565,7 +568,7 @@ var EXERCISES = [
   x('ca_row_single', 'Single-Arm Cable Row', 'compound', 'cable', '', { lats: 1, upper_back: 1, biceps: 0.5 }),
   x('ca_face_pull', 'Cable Face Pull', 'accessory', 'cable', 'Rope to the forehead, elbows high.', { rear_delts: 1, upper_back: 0.5 }),
   x('ca_rear_fly', 'Cable Rear Delt Fly', 'accessory', 'cable', '', { rear_delts: 1 }),
-  x('ca_fly', 'Cable Fly', 'accessory', 'cable', 'One arm at a time on a single stack. Squeeze across the midline.', { chest: 1, front_delts: 0.5 }),
+  x('ca_fly', 'Cable Fly', 'accessory', 'cable', 'Both stacks, handles at chest height. Squeeze across the midline.', { chest: 1, front_delts: 0.5 }),
   x('ca_press', 'Cable Chest Press', 'compound', 'cable', '', { chest: 1, triceps: 0.5, front_delts: 0.5 }),
   x('ca_pullover', 'Cable Pullover', 'accessory', 'cable', '', { lats: 1, chest: 0.5 }),
   x('ca_lateral_raise', 'Cable Lateral Raise', 'accessory', 'cable', 'Better tension at the bottom than dumbbells.', { side_delts: 1 }),
@@ -580,6 +583,7 @@ var EXERCISES = [
   x('ca_woodchop', 'Cable Woodchop', 'accessory', 'cable', '', { abs: 1 }),
   x('ca_pallof', 'Cable Pallof Press', 'accessory', 'cable', '', { abs: 1 }),
   x('ca_calf_raise', 'Cable Calf Raise', 'accessory', 'cable', '', { calves: 1 }),
+  x('ca_crossover', 'Cable Crossover', 'accessory', 'cable', 'Both stacks, pulleys high. Hands meet low in front of the hips.', { chest: 1, front_delts: 0.5 }),
 
   /* --- Bands, lacrosse ball, plyobox --- */
   x('bd_lateral_walk', 'Banded Lateral Walk', 'warmup', 'bands', 'Band above the knees. Stay low, no bobbing.'),
@@ -643,8 +647,29 @@ MUSCLES.forEach(function (m) { MUSCLE_NAME[m.key] = m.name; });
    dose-response range most of the literature covers. */
 var VOL_MIN = 10, VOL_MAX = 20;
 
+var RETIRED_EXERCISES = [
+  x('hp_back_ext', '45\u00b0 Back Extension', 'accessory', 'hyper', '', { lower_back: 1, glutes: 0.5, hams: 0.5 }),
+  x('hp_reverse_hyper', 'Reverse Hyper', 'accessory', 'hyper', 'Swing under control. Squeeze the glutes at the top.', { glutes: 1, lower_back: 0.5, hams: 0.5 }),
+  x('hp_ghd_situp', 'GHD Sit-Up', 'accessory', 'hyper', '', { abs: 1 }),
+  x('hp_hip_ext', 'Hip Extension', 'accessory', 'hyper', '', { glutes: 1, hams: 0.5 }),
+  x('hp_side_bend', 'Oblique Side Bend', 'accessory', 'hyper', '', { abs: 1, lower_back: 0.5 }),
+  x('hp_leg_ext', 'Seated Leg Extension', 'accessory', 'hyper', 'Pause and squeeze the quads at the top. Lower slowly.', { quads: 1 }),
+  x('hp_leg_curl', 'Lying Leg Curl', 'accessory', 'hyper', 'Keep the hips pressed down. Control the lowering.', { hams: 1, calves: 0.5 })
+];
+
+/* Where a retired exercise goes in a saved programme. */
+var RETIRED_SWAP = {
+  hp_reverse_hyper: 'ca_pull_through',
+  hp_back_ext: 'hp_nordic',
+  hp_hip_ext: 'ca_kickback',
+  hp_ghd_situp: 'ca_crunch',
+  hp_side_bend: 'ca_woodchop',
+  hp_leg_ext: 'sm_split_squat',
+  hp_leg_curl: 'hp_nordic'
+};
+
 var EX_BY_ID = {};
-EXERCISES.forEach(function (e) { EX_BY_ID[e.id] = e; });
+EXERCISES.concat(RETIRED_EXERCISES).forEach(function (e) { EX_BY_ID[e.id] = e; });
 
 /* ============================================================
    2. PHASES — derived from exercise type, never stored
@@ -709,7 +734,7 @@ var STRENGTH_DAYS = [
       s('bd_lateral_walk', 2, '15'), s('bd_tke', 2, '15'), s('bw_glute_bridge', 2, '12'),
       s('bb_power_clean', 5, '3'), s('bb_back_squat', 4, '5'), s('bb_hip_thrust', 3, '8'),
       s('db_row', 3, '10', true), s('bb_ohp', 3, '6'),
-      s('hp_reverse_hyper', 3, '12'), s('bb_shrug', 3, '12', true), s('db_hammer_curl', 3, '12'),
+      s('ca_pull_through', 3, '12'), s('bb_shrug', 3, '12', true), s('db_hammer_curl', 3, '12'),
       s('ball_glute_roll', 1, '1'), s('bw_pigeon', 1, '1'), s('bw_hamstring', 1, '1')
     ]
   },
@@ -728,7 +753,7 @@ var STRENGTH_DAYS = [
       s('bd_monster_walk', 2, '15'), s('bd_glute_bridge', 2, '12'), s('bw_deadbug', 2, '10'),
       s('bw_vertical_jump', 4, '3'), s('bb_deadlift', 4, '3'), s('db_bulgarian', 3, '8'),
       s('db_shoulder_press', 3, '10'), s('bd_face_pull', 3, '15', true), s('db_lateral_raise', 3, '12'),
-      s('hp_back_ext', 3, '12'), s('bb_wrist_curl', 3, '15'),
+      s('hp_nordic', 3, '5'), s('bb_wrist_curl', 3, '15'),
       s('ball_foot_roll', 1, '1'), s('bw_9090', 1, '1'), s('bw_pigeon', 1, '1')
     ]
   }
@@ -754,7 +779,7 @@ var HYPERTROPHY_DAYS = [
       s('bd_lateral_walk', 2, '15'), s('bw_glute_bridge', 2, '12'),
       s('bb_back_squat', 4, '10-12', false, '4-1-1-0'), s('bb_rdl', 3, '10-12', false, '3-1-1-0'),
       s('db_shoulder_press', 3, '10-12', false, '3-0-1-0'),
-      s('hp_hip_ext', 3, '15', false, '2-0-1-2'),
+      s('ca_kickback', 3, '15', false, '2-0-1-2'),
       s('ca_lateral_raise', 3, '15-20', true, '2-0-1-1'), s('ca_rear_fly', 3, '15-20', false, '2-0-1-1'),
       s('db_calf_raise', 4, '12-15', false, '2-2-1-1'), s('ca_crunch', 3, '15', false, '2-0-1-1'),
       s('bw_pigeon', 1, '1'), s('bw_hamstring', 1, '1')
@@ -885,6 +910,7 @@ if (!state.programs) {
 }
 normalizeMeta(state.meta);
 migrateStrengthRun();
+migrateNewRack();
 if (state.session && !state.session.prog) state.session.prog = 'strength';
 if (state.session && state.session.prog !== state.meta.programme) state.meta.programme = state.session.prog;
 loadProgramme(state.meta.programme);
@@ -930,6 +956,27 @@ function migrateStrengthRun() {
   add(d3, s('db_lateral_raise', 3, '12'), 'bd_face_pull', true);
   add(d3, s('bb_wrist_curl', 3, '15'), 'hp_back_ext', false);
   state.meta.strengthRun = true;
+  Store.set(K.programs, state.programs);
+  Store.set(K.meta, state.meta);
+}
+
+/* The Hyper Pro went when the new rack (dual cable stacks and a Smith machine)
+   came in. Saved days swap each Hyper Pro exercise for its replacement, once. */
+function migrateNewRack() {
+  if (state.meta.newRack) return;
+  Object.keys(state.programs).forEach(function (pid) {
+    var days = state.programs[pid];
+    if (!Array.isArray(days)) return;
+    days.forEach(function (d) {
+      (d.items || []).forEach(function (item) {
+        if (!RETIRED_SWAP[item.ex]) return;
+        item.ex = RETIRED_SWAP[item.ex];
+        /* Nordics are far harder than the machine work they replace. */
+        if (item.ex === 'hp_nordic') item.reps = '5';
+      });
+    });
+  });
+  state.meta.newRack = true;
   Store.set(K.programs, state.programs);
   Store.set(K.meta, state.meta);
 }
@@ -1265,7 +1312,7 @@ function cardHtml(e, ssIndex) {
   var checkoff = isCheckoff(e.ex);
   var allDone = e.sets.length > 0 && e.sets.every(function (st) { return st.done; });
   var last = lastPerformance(e.ex, state.session.prog) || lastPerformance(e.ex);
-  var meta = ex.type + ' · ' + CATEGORIES[ex.category];
+  var meta = ex.type + ' · ' + categoryName(ex.category);
   if (last && last.set && last.set.w != null && !checkoff) {
     meta = 'Last: ' + fmtWeight(last.set.w) + ' × ' + esc(last.set.r) + ' · ' + relDate(last.date);
   }
@@ -1799,7 +1846,7 @@ function renderSwapList() {
   });
   var html = list.map(function (ex) {
     return '<button class="opt' + (ex.id === current ? ' current' : '') + '" data-act="pick" data-id="' + ex.id + '">' +
-      '<span class="grow"><b>' + esc(ex.name) + '</b><small>' + ex.type + ' · ' + esc(CATEGORIES[ex.category]) + '</small></span>' +
+      '<span class="grow"><b>' + esc(ex.name) + '</b><small>' + ex.type + ' · ' + esc(categoryName(ex.category)) + '</small></span>' +
       (ex.id === current ? icon('check') : '') + '</button>';
   }).join('');
   $('#swapList').innerHTML = html || '<div class="empty"><b>Nothing matches</b>Try another filter or search term.</div>';
