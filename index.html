@@ -961,9 +961,11 @@ function migrateStrengthRun() {
 }
 
 /* The Hyper Pro went when the new rack (dual cable stacks and a Smith machine)
-   came in. Saved days swap each Hyper Pro exercise for its replacement, once. */
+   came in. Saved days, and a workout that was already open before the update,
+   swap each Hyper Pro exercise for its replacement. It runs on every load: it
+   only touches retired ids, so it is a no-op once they are gone. */
 function migrateNewRack() {
-  if (state.meta.newRack) return;
+  var changed = false;
   Object.keys(state.programs).forEach(function (pid) {
     var days = state.programs[pid];
     if (!Array.isArray(days)) return;
@@ -973,12 +975,26 @@ function migrateNewRack() {
         item.ex = RETIRED_SWAP[item.ex];
         /* Nordics are far harder than the machine work they replace. */
         if (item.ex === 'hp_nordic') item.reps = '5';
+        changed = true;
       });
     });
   });
-  state.meta.newRack = true;
-  Store.set(K.programs, state.programs);
-  Store.set(K.meta, state.meta);
+  if (changed) Store.set(K.programs, state.programs);
+  var sess = state.session;
+  if (sess && Array.isArray(sess.exercises)) {
+    var sessChanged = false;
+    sess.exercises.forEach(function (e) {
+      if (!RETIRED_SWAP[e.ex]) return;
+      e.ex = RETIRED_SWAP[e.ex];
+      e.sets.forEach(function (st) {
+        if (st.done) return;
+        st.w = null;
+        if (e.ex === 'hp_nordic') st.r = '5';
+      });
+      sessChanged = true;
+    });
+    if (sessChanged) Store.set(K.session, sess);
+  }
 }
 
 /* Older meta only knew one programme: lastDay belonged to the strength days. */
